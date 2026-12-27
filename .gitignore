@@ -1,0 +1,16 @@
+# Yours: your tracker, your rules, your signing keys, and the log
+*.xlsx
+screening_rules.toml
+.env*
+*.log
+*.log.old
+
+# Made by the scripts
+job_pipeline_host.bat
+job_pipeline_host.json
+extension/vendor/
+extension/.amo-upload-uuid
+.amo-upload-uuid
+node_modules/
+web-ext-artifacts/
+__pycache__/
