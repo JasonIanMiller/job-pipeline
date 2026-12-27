@@ -1,0 +1,10 @@
+{
+  "name": "job-pipeline",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Only needed to sign the add-on: installs Mozilla's web-ext tool.",
+  "license": "MIT",
+  "devDependencies": {
+    "web-ext": "^10.5.0"
+  }
+}

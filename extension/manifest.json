@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "Job Posting Capture",
+  "version": "0.1.0",
+  "description": "Saves the job posting you're looking at to a tracker on your computer.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "job-pipeline-capture@example.org",
+      "strict_min_version": "142.0",
+      "data_collection_permissions": { "required": ["websiteContent"] }
+    }
+  },
+  "background": {
+    "scripts": ["note_format.js", "background.js"]
+  },
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "contextMenus",
+    "nativeMessaging",
+    "notifications",
+    "downloads"
+  ],
+  "host_permissions": ["<all_urls>"],
+  "icons": {
+    "48": "icons/icon.svg",
+    "128": "icons/icon.svg"
+  }
+}

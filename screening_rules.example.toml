@@ -1,0 +1,37 @@
+# Screening rules. Copy this file to screening_rules.toml, in the same folder as
+# your tracker, and edit the copy. Every company here is made up.
+#
+# The tool reads your copy at each capture, so an edit counts right away. If the
+# file is missing, can't be read, or has a setting the tool doesn't know, captures still
+# work, and each job is marked "Check" instead of "Proceed".
+
+# Raise this when you change what the rules mean. Each tracker row records it.
+version = "1"
+
+# What should Claude flag about a company's public reputation? Say what counts, and
+# what doesn't. Leave this out to use the built-in wording, which is the same.
+reputation_criteria = """
+Flag the company ONLY if it is widely and specifically documented for serious
+misconduct. Do NOT flag for vague dislike, isolated news items, or generic corporate
+criticism. If unsure, do not flag.
+"""
+
+# Companies you want flagged. Only the posting's company name is compared, never the
+# posting's text. Case doesn't matter.
+#
+# A name without an ending such as "Inc." also matches longer names: "summit" matches
+# "Summit Dental". To match one company only, include the ending: "Summit, Inc." matches
+# "Summit" and "Summit LLC", but not "Summit Dental".
+#
+#   names   match as whole words: "example widgets" matches "Example Widgets, Inc."
+#   fuzzy   the same, and also close misspellings. Best for longer names
+# To have no list, delete the entries but keep the [companies] line.
+[companies]
+
+[companies."Example Widgets"]
+names = ["example widgets", "ew holdings"]
+fuzzy = ["example widgets"]
+
+[companies."Sample Bakery"]
+names = ["sample bakery", "sample bakery group"]
+fuzzy = []
