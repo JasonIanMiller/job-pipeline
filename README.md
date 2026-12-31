@@ -25,8 +25,9 @@ Each captured job gets one of three results. They're advice: the job is saved ei
 | **Check** | Your rules file couldn't be read in full, so look at the job yourself |
 
 If the tool can't tell the company or the role, or the Claude call fails, the posting's text
-goes to a **Needs Review** sheet (the first 32,000 characters). If the add-on can't read the
-page at all, Firefox shows a message and nothing is saved.
+goes to a **Needs Review** sheet (the first 32,000 characters). That includes a posting that
+calls its employer confidential. If the add-on can't read the page at all, Firefox shows a
+message and nothing is saved.
 
 ## What you need
 
@@ -122,6 +123,11 @@ A name without an ending such as "Inc." also matches longer names: "summit" matc
 Dental". To match one company only, include the ending: "Summit, Inc." matches "Summit" and
 "Summit LLC", but not "Summit Dental".
 
+Some sites put a number code before the name, as in "020 Summit, Inc." The comparison ignores
+a code of two or more digits, and your tracker keeps the name as the site gave it. So a
+number that belongs to the name can be ignored too: "Lanterns, Inc." on your list also flags
+"84 Lanterns".
+
 An edit counts at the next capture. If the file is missing, can't be read, or has a setting the
 tool doesn't know, captures still work, and each job is marked **Check** instead of
 **Proceed**, with a note in the row. If your company list is what can't be read, no company is
@@ -164,9 +170,9 @@ workbook, and uses another Python on your computer if the new one doesn't work.
 ## What was tested
 
 Everything here was tested on Windows 11 with Python 3.15.3 and openpyxl 3.1.5. The checks last
-ran on December 27, 2026, and the rest on December 23:
+ran on December 31, 2026, and the rest on December 23:
 
-- **This folder's 210 checks**, on made-up data. They cover the rules, the tracker,
+- **This folder's 359 checks**, on made-up data. They cover the rules, the tracker,
   two captures at once, broken input, package repair, and the launcher, run with Firefox's
   exact command line.
 - **One real Claude call**, on a made-up posting. The row was right.
@@ -175,7 +181,8 @@ ran on December 27, 2026, and the rest on December 23:
   and two warnings in Mozilla's own Readability library.
 
 **Not tested with this public copy:** the add-on inside Firefox, real job sites, the
-installer and uninstaller, signing, and other versions of Python.
+installer and uninstaller, signing, other versions of Python, and a real Claude call since
+December 31, when the request for a missing company or role changed.
 
 Run the checks with:
 

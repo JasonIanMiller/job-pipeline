@@ -185,6 +185,59 @@ reply, prompts = capture(MESSAGE, os.path.join(t.TMP, "missing.xlsx"))
 check("no tracker: the message says to make one, and Claude isn't asked",
       reply["status"] == "error" and "No tracker" in reply["detail"] and not prompts, reply)
 
+# --- a phrase in place of a name is a missing name ------------------------------------------------
+def capture_names(number, company, role, schema=None):
+    path = t.new_tracker(f"names{number}.xlsx")
+    message = dict(NO_SCHEMA, url=f"https://boards.example/n{number}", schema_org_json=schema)
+    got, asked = capture(message, path, dict(EXTRACTED, company=company, role=role))
+    return got["status"], [(r["Company"], r["Role"]) for r in t.rows(path)[1:]], asked
+
+
+number = 0
+for company in ["Not stated in posting", "Not specified", "Unknown", "N/A", "n/a.", "None", "null",
+                "not explicitly stated in the job posting", "Undisclosed", "Unnamed client",
+                "Company name not provided", "Company: not stated", "[Not listed]",
+                "Not stated (agency posting)", "Confidential", "Confidential employer", "-", "  "]:
+    number += 1
+    got = capture_names(number, company, "Planner")
+    check(f"company {company!r}: Needs Review, and no row", got[:2] == ("needs_review", []), got[:2])
+for role in ["Not stated in posting", "Unknown", "N/A", "Job title not stated", ""]:
+    number += 1
+    got = capture_names(number, "Widget Works", role)
+    check(f"role {role!r}: Needs Review, and no row", got[:2] == ("needs_review", []), got[:2])
+for company in ["Unknown Lantern Bakery", "Not Your Average Lantern", "Confidential Shredding Widgets",
+                "None Such Widgets", "Anonymous Lantern LLC", "NA Widget Works", "N/A Widgets",
+                "The Client Company", "Widget Works (not stated)", "84 Lanterns", "\u82b1\u706f"]:
+    number += 1
+    got = capture_names(number, company, "Planner")
+    check(f"company {ascii(company)} is a name, and is saved as given",
+          got[:2] == ("success", [(company, "Planner")]), ascii(got[:2]))
+for role in ["Confidential Assistant", "Title Clerk"]:
+    number += 1
+    got = capture_names(number, "Widget Works", role)
+    check(f"role {role!r} is a role, and is saved as given",
+          got[:2] == ("success", [("Widget Works", role)]), got[:2])
+got = capture_names("a", "Not stated", "Clerk", {"@type": "JobPosting", "title": "Planner"})
+check("role from the page, but no company: Needs Review", got[:2] == ("needs_review", []), got[:2])
+got = capture_names("b", "Not stated", "Planner",
+                    {"@type": "JobPosting", "hiringOrganization": {"name": "Widget Works"}})
+check("the page's company wins over a phrase",
+      got[:2] == ("success", [("Widget Works", "Planner")]), got[:2])
+check("Claude is told to leave a missing company or role blank",
+      'company: the hiring company\'s name; use ""' in got[2][0]
+      and 'role: the job title; use ""' in got[2][0], got[2][0])
+
+# --- a number code before the company: compared without it, saved with it --------------------------
+t.write_rules(companies='[companies]\n[companies."Summit"]\nnames = ["Summit, Inc."]')
+tracker = t.new_tracker("code.xlsx")
+for number, company, want in [(20, "020 Summit, Inc.", "Flagged"),
+                              (21, "020 Summit Dental, Inc.", "Proceed")]:
+    capture(posting(number, company, "Plain role."), tracker)
+    got = t.rows(tracker)[-1]
+    check(f"{company!r} is {want}, and its name is saved as given",
+          (got["Company"], got["Screening Result"]) == (company, want), got)
+t.write_rules()
+
 # --- text from a web page must never become a formula --------------------------------------------
 tracker = t.new_tracker("formula.xlsx")
 capture(NO_SCHEMA, tracker, dict(EXTRACTED, company='=HYPERLINK("http://evil.example","Acme")',

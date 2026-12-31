@@ -341,6 +341,13 @@ def _norm_company(name: str) -> str:
     return re.sub(r"\s+", " ", text)
 
 
+def _without_endings(name: str) -> str:
+    """_norm_company drops one ending; "Acme Co., Inc." has two."""
+    while (shorter := _norm_company(name)) != name:
+        name = shorter
+    return name
+
+
 def _norm_url(url: object) -> str:
     return str(url or "").strip()
 
@@ -399,19 +406,36 @@ def _fuzzy_match(variant: str, candidate: str) -> bool:
 
 def _company_matches_variant(company_norm: str, variant: str,
                              allow_fuzzy: bool) -> bool:
+    """_name_matches, for the company name as it is and without a leading number
+    code. Some pages put one before the name ("020 Summit, Inc."). Two or more
+    digits and a space are dropped if a letter is left after them. The name as
+    given still counts, so "84 Lanterns, Inc." matches "84 Lanterns"."""
+    uncoded = re.sub(r"^\d{2,}\s+(?=.*[^\W\d_])", "", company_norm)
+    return any(_name_matches(name, variant, allow_fuzzy)
+               for name in dict.fromkeys((company_norm, uncoded)))
+
+
+def _name_matches(company_norm: str, variant: str, allow_fuzzy: bool) -> bool:
     """Whole-word (and optionally fuzzy) match of a name against a normalized
     company name — never raw substring."""
     if not company_norm:
         return False
-    # The same name, whatever its case, punctuation, or ending. This is the only
-    # way a name listed with an ending ("Summit, Inc.") can match, so listing one
-    # never catches a longer name ("Summit Dental").
+    # The same name, whatever its case, punctuation, or ending.
     if _norm_company(variant) == company_norm:
         return True
     # A single-letter name must be a whole word by itself, so it never matches
     # part of a longer or hyphenated word.
     if len(variant) == 1:
         return variant in company_norm.split()
+    # A name listed with an ending ("Summit, Inc.") matches that whole name only,
+    # with any ending or none, so it never catches a longer name ("Summit
+    # Dental"). Only the added "inc" is dropped here, so the listed name keeps
+    # its own ending.
+    full, bare = _norm_company(f"{variant} inc"), _without_endings(variant)
+    if bare and bare != full:
+        company = _without_endings(company_norm)
+        return company == bare or bool(
+            allow_fuzzy and company and _fuzzy_match(bare, company))
     if _word_pattern(variant).search(company_norm):
         return True
     if not allow_fuzzy:
